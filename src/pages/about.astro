@@ -1,0 +1,9 @@
+---
+import { Content, frontmatter } from '../content/about.md';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title={frontmatter.title} description={frontmatter.description}>
+  <h1>{frontmatter.title}</h1>
+  <div class="prose"><Content /></div>
+</Base>

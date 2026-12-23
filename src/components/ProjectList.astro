@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { entryUrl } from '../lib/content';
+import Stack from './Stack.astro';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+  heading?: 'h2' | 'h3';
+}
+const { projects, heading: Heading = 'h2' } = Astro.props;
+---
+
+<ul class="projects">
+  {
+    projects.map((project) => (
+      <li>
+        <Heading>
+          <a href={entryUrl(project)}>{project.data.title}</a>
+        </Heading>
+        <p>{project.data.description}</p>
+        <p class="meta">
+          <Stack stack={project.data.stack} />
+          {project.data.draft && <span class="draft">Draft</span>}
+        </p>
+      </li>
+    ))
+  }
+</ul>

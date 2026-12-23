@@ -1,0 +1,87 @@
+---
+import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/schibsted-grotesk';
+import '../styles/global.css';
+import { site } from '../site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+}
+const { title, description = site.description, image, type = 'website' } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : site.name;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const nav = [
+  ['Projects', '/projects/'],
+  ['Articles', '/articles/'],
+  ['Videos', '/videos/'],
+  ['About', '/about/'],
+];
+const path = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // Runs before the page paints, so a saved light theme does not flash dark.
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('theme') ?? 'dark';
+      } catch {}
+    </script>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
+    <meta property="og:title" content={title ?? site.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    {image && <meta property="og:image" content={image} />}
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="name" href="/">{site.name}</a>
+      <nav aria-label="Main">
+        {
+          nav.map(([label, href]) => (
+            <a href={href} aria-current={path === href ? 'page' : path.startsWith(href) ? 'true' : undefined}>
+              {label}
+            </a>
+          ))
+        }
+        <button class="theme-toggle" type="button" aria-label="Switch between dark and light theme">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+            <circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+            <path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"></path>
+          </svg>
+        </button>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer">
+      <p>© {new Date().getFullYear()} {site.name}</p>
+      <p>
+        {site.links.map(({ label, url }) => <a href={url}>{label}</a>)}
+        <a href="/rss.xml">RSS</a>
+      </p>
+    </footer>
+    <script>
+      document.querySelector('.theme-toggle')?.addEventListener('click', () => {
+        const root = document.documentElement;
+        root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+        try {
+          localStorage.setItem('theme', root.dataset.theme);
+        } catch {}
+      });
+    </script>
+  </body>
+</html>

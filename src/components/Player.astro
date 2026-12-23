@@ -1,0 +1,12 @@
+---
+import { parseYouTubeUrl, playerAttributes } from '../lib/youtube';
+
+interface Props {
+  url: string;
+  title: string;
+}
+const { url, title } = Astro.props;
+const video = parseYouTubeUrl(url)!;
+---
+
+<div class="player"><iframe {...playerAttributes(video, title)}></iframe></div>

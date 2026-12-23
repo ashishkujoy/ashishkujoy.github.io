@@ -1,0 +1,32 @@
+---
+import { render } from 'astro:content';
+import Date from '../../components/Date.astro';
+import Player from '../../components/Player.astro';
+import Tags from '../../components/Tags.astro';
+import Base from '../../layouts/Base.astro';
+import { getVideos } from '../../lib/content';
+import { parseYouTubeUrl, thumbnailUrl } from '../../lib/youtube';
+
+export async function getStaticPaths() {
+  return (await getVideos()).map((video) => ({ params: { id: video.id }, props: { video } }));
+}
+const { video } = Astro.props;
+const { title, description, date, youtube, tags, draft } = video.data;
+const { Content } = await render(video);
+const image = thumbnailUrl(parseYouTubeUrl(youtube)!);
+---
+
+<Base title={title} description={description} image={image} type="article">
+  <article>
+    <header class="entry-header">
+      <h1>{title}</h1>
+      <p class="meta">
+        <Date date={date} />
+        {draft && <span class="draft">Draft</span>}
+      </p>
+    </header>
+    <Player url={youtube} title={title} />
+    <div class="prose"><Content /></div>
+    <Tags tags={tags} />
+  </article>
+</Base>

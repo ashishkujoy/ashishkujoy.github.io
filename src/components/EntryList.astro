@@ -1,0 +1,32 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { entryUrl } from '../lib/content';
+import Date from './Date.astro';
+
+interface Props {
+  entries: (CollectionEntry<'articles'> | CollectionEntry<'videos'>)[];
+  heading?: 'h2' | 'h3';
+  showKind?: boolean;
+}
+const { entries, heading: Heading = 'h2', showKind = false } = Astro.props;
+---
+
+<ul class="entries">
+  {
+    entries.map((entry) => (
+      <li>
+        <p class="meta">
+          <Date date={entry.data.date} />
+          {showKind && entry.collection === 'videos' && <span class="kind">Video</span>}
+          {entry.data.draft && <span class="draft">Draft</span>}
+        </p>
+        <div>
+          <Heading>
+            <a href={entryUrl(entry)}>{entry.data.title}</a>
+          </Heading>
+          <p>{entry.data.description}</p>
+        </div>
+      </li>
+    ))
+  }
+</ul>

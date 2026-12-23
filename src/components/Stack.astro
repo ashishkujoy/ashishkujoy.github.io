@@ -1,0 +1,25 @@
+---
+interface Props {
+  stack: string[];
+}
+// Dot colours follow the ones GitHub uses for each language.
+const colours: Record<string, string> = {
+  Go: '#00add8',
+  Java: '#b07219',
+  JavaScript: '#f1e05a',
+  TypeScript: '#3178c6',
+  Python: '#3572a5',
+  Kotlin: '#a97bff',
+  Rust: '#dea584',
+  Shell: '#89e051',
+};
+---
+
+{
+  Astro.props.stack.map((name) => (
+    <span class="stack">
+      {colours[name] && <i style={`background:${colours[name]}`} />}
+      {name}
+    </span>
+  ))
+}

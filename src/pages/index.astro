@@ -1,0 +1,39 @@
+---
+import EntryList from '../components/EntryList.astro';
+import ProjectList from '../components/ProjectList.astro';
+import Base from '../layouts/Base.astro';
+import { getArticles, getProjects, getVideos } from '../lib/content';
+import { site } from '../site';
+
+const projects = (await getProjects()).slice(0, 4);
+const latest = [...(await getArticles()), ...(await getVideos())]
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 6);
+---
+
+<Base>
+  <section class="intro">
+    <h1>{site.headline}</h1>
+    <p>{site.intro}</p>
+    <p class="actions">
+      <a class="button" href="/projects/">See projects</a>
+      {site.links.map(({ label, url }) => <a class="button quiet" href={url}>{label}</a>)}
+    </p>
+  </section>
+  {
+    latest.length > 0 && (
+      <section>
+        <h2 class="section-title">Latest</h2>
+        <EntryList entries={latest} heading="h3" showKind />
+      </section>
+    )
+  }
+  {
+    projects.length > 0 && (
+      <section>
+        <h2 class="section-title">Projects</h2>
+        <ProjectList projects={projects} heading="h3" />
+      </section>
+    )
+  }
+</Base>

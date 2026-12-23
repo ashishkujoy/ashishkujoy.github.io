@@ -1,0 +1,12 @@
+---
+import ProjectList from '../../components/ProjectList.astro';
+import Base from '../../layouts/Base.astro';
+import { getProjects } from '../../lib/content';
+
+const projects = await getProjects();
+---
+
+<Base title="Projects" description="Things I have built.">
+  <h1>Projects</h1>
+  {projects.length > 0 ? <ProjectList projects={projects} /> : <p>The first project is on its way.</p>}
+</Base>

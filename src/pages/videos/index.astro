@@ -1,0 +1,39 @@
+---
+import Date from '../../components/Date.astro';
+import Base from '../../layouts/Base.astro';
+import { entryUrl, getVideos } from '../../lib/content';
+import { parseYouTubeUrl, thumbnailUrl } from '../../lib/youtube';
+
+const videos = await getVideos();
+---
+
+<Base title="Videos" description="Videos on tools, technology and things I have learned.">
+  <h1>Videos</h1>
+  {
+    videos.length > 0 ? (
+      <ul class="videos">
+        {videos.map((video) => (
+          <li>
+            <img
+              src={thumbnailUrl(parseYouTubeUrl(video.data.youtube)!) ?? '/favicon.svg'}
+              alt=""
+              width="480"
+              height="270"
+              loading="lazy"
+            />
+            <h2>
+              <a href={entryUrl(video)}>{video.data.title}</a>
+            </h2>
+            <p>{video.data.description}</p>
+            <p class="meta">
+              <Date date={video.data.date} />
+              {video.data.draft && <span class="draft">Draft</span>}
+            </p>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p>The first video is on its way.</p>
+    )
+  }
+</Base>

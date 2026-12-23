@@ -1,0 +1,12 @@
+---
+import EntryList from '../../components/EntryList.astro';
+import Base from '../../layouts/Base.astro';
+import { getArticles } from '../../lib/content';
+
+const articles = await getArticles();
+---
+
+<Base title="Articles" description="Articles on tools, technology and things I have learned.">
+  <h1>Articles</h1>
+  {articles.length > 0 ? <EntryList entries={articles} /> : <p>The first article is on its way.</p>}
+</Base>

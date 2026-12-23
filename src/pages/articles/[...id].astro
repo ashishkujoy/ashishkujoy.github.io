@@ -1,0 +1,46 @@
+---
+import { render } from 'astro:content';
+import Date from '../../components/Date.astro';
+import Tags from '../../components/Tags.astro';
+import Base from '../../layouts/Base.astro';
+import { getArticles } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return (await getArticles()).map((article) => ({ params: { id: article.id }, props: { article } }));
+}
+const { article } = Astro.props;
+const { title, description, date, updated, tags, draft } = article.data;
+const { Content, headings } = await render(article);
+const sections = headings.filter(({ depth }) => depth === 2);
+---
+
+<Base title={title} description={description} type="article">
+  <article>
+    <header class="entry-header">
+      <h1>{title}</h1>
+      <p class="meta">
+        <Date date={date} />
+        {updated && <span>Updated <Date date={updated} /></span>}
+        {draft && <span class="draft">Draft</span>}
+      </p>
+    </header>
+    <div class="with-contents">
+      <div class="prose"><Content /></div>
+      {
+        sections.length > 2 && (
+          <nav class="contents" aria-label="On this page">
+            <p>On this page</p>
+            <ul>
+              {sections.map(({ slug, text }) => (
+                <li>
+                  <a href={`#${slug}`}>{text}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+    </div>
+    <Tags tags={tags} />
+  </article>
+</Base>

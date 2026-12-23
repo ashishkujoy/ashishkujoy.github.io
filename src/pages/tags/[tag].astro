@@ -1,0 +1,22 @@
+---
+import EntryList from '../../components/EntryList.astro';
+import Base from '../../layouts/Base.astro';
+import { getArticles, getVideos, tagSlug } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const entries = [...(await getArticles()), ...(await getVideos())].sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+  );
+  const names = new Map(entries.flatMap(({ data }) => data.tags.map((tag) => [tagSlug(tag), tag])));
+  return [...names].map(([slug, name]) => ({
+    params: { tag: slug },
+    props: { name, entries: entries.filter(({ data }) => data.tags.some((tag) => tagSlug(tag) === slug)) },
+  }));
+}
+const { name, entries } = Astro.props;
+---
+
+<Base title={`Tagged ${name}`} description={`Articles and videos tagged ${name}.`}>
+  <h1>Tagged “{name}”</h1>
+  <EntryList entries={entries} showKind />
+</Base>

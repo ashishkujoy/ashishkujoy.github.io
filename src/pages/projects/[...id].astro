@@ -1,0 +1,44 @@
+---
+import { render } from 'astro:content';
+import CodeExcerpt from '../../components/CodeExcerpt.astro';
+import Stack from '../../components/Stack.astro';
+import Base from '../../layouts/Base.astro';
+import { getProjects, sourceUrl } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return (await getProjects()).map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+const { project } = Astro.props;
+const { title, description, stack, repo, url, code, draft } = project.data;
+const { Content } = await render(project);
+---
+
+<Base title={title} description={description}>
+  <article>
+    <header class="entry-header">
+      <a class="back" href="/projects/"><span aria-hidden="true">←</span> All projects</a>
+      <h1>{title}</h1>
+      <p class="lede">{description}</p>
+      <p class="meta">
+        <Stack stack={stack} />
+        {url && <a href={url}>Live site</a>}
+        {repo && <a href={repo}>Source code</a>}
+        {draft && <span class="draft">Draft</span>}
+      </p>
+    </header>
+    <div class="prose"><Content /></div>
+    {
+      code && (
+        <figure class="editor">
+          <figcaption class="editor-bar">{code.path}</figcaption>
+          <CodeExcerpt code={code} />
+          {repo && (
+            <p class="editor-status">
+              <a href={sourceUrl(repo, code)}>View in context on GitHub</a>
+            </p>
+          )}
+        </figure>
+      )
+    }
+  </article>
+</Base>

@@ -9,7 +9,7 @@ import { youtubeEmbeds } from './src/lib/youtube-embeds.ts';
 const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 const site =
   process.env.SITE_URL ??
-  (vercelHost ? `https://${vercelHost}` : 'https://ashishkujoy.github.io');
+  (vercelHost ? `https://${vercelHost}` : 'https://www.ashishkujoy.in');
 
 export default defineConfig({
   site,

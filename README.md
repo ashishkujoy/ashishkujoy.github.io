@@ -33,4 +33,4 @@ Add a `code:` block to a project's front matter and the excerpt appears on the p
 
 **Vercel:** import the repository. No settings are needed.
 
-For a custom domain, set the `SITE_URL` environment variable, or edit the default in `astro.config.ts`. The site expects to be served from the root of its domain, not a subpath.
+The site lives at `www.ashishkujoy.in`, set in Settings → Pages → Custom domain, with DNS in Cloudflare. To change the domain, update both of those and the default in `astro.config.ts`. The site expects to be served from the root of its domain, not a subpath.
